@@ -27,6 +27,9 @@ struct SongPickView: View {
     @State private var selectedGenre: DisplayGenre?
     /// Local-file import state.
     @State private var showingFileImporter = false
+    /// When set, the file picker is choosing an `.lrc` for this song rather
+    /// than importing new songs.
+    @State private var lyricsTarget: Song?
     @State private var importError: String?
     @State private var isImporting = false
 
@@ -67,12 +70,16 @@ struct SongPickView: View {
         .melodashPage(showPlanet: false, showCockpit: false)
         .fileImporter(
             isPresented: $showingFileImporter,
-            allowedContentTypes: SongImporter.contentTypes,
-            allowsMultipleSelection: false
+            allowedContentTypes: lyricsTarget == nil ? SongImporter.importTypes : [SongImporter.lyricsType],
+            allowsMultipleSelection: lyricsTarget == nil
         ) { result in
-            handleImport(result)
+            if let song = lyricsTarget {
+                handleLyricsPick(result, for: song)
+            } else {
+                handleImport(result)
+            }
         }
-        .alert("Couldn't add that file", isPresented: Binding(
+        .alert("Couldn't add everything", isPresented: Binding(
             get: { importError != nil },
             set: { if !$0 { importError = nil } }
         )) {
@@ -89,6 +96,7 @@ struct SongPickView: View {
 
     private var addSongButton: some View {
         Button {
+            lyricsTarget = nil
             showingFileImporter = true
         } label: {
             HStack(spacing: 10) {
@@ -117,16 +125,59 @@ struct SongPickView: View {
         case .failure(let error):
             importError = error.localizedDescription
         case .success(let urls):
-            guard let url = urls.first else { return }
+            guard !urls.isEmpty else { return }
             isImporting = true
             Task {
-                let song = await SongImporter.importFile(at: url, into: modelContext)
+                let batch = await SongImporter.importFiles(urls, into: modelContext)
                 isImporting = false
-                if song == nil {
-                    importError = "Couldn't read that audio file. Try an .mp3, .m4a, or .wav."
-                }
+                importError = importProblems(batch)
+                if !batch.imported.isEmpty { activeTab = .yourSongs }
             }
         }
+    }
+
+    /// A readable summary of what went wrong in a batch import, or nil.
+    private func importProblems(_ batch: SongImporter.BatchResult) -> String? {
+        var problems: [String] = []
+        if !batch.failedFiles.isEmpty {
+            problems.append("Couldn't read \(batch.failedFiles.joined(separator: ", ")). Try an .mp3, .m4a, or .wav.")
+        }
+        if !batch.unreadableLyrics.isEmpty {
+            problems.append("\(batch.unreadableLyrics.joined(separator: ", ")) has no timed lines, so it was skipped. Lyrics need [mm:ss.xx] timestamps.")
+        }
+        if !batch.unmatchedLyrics.isEmpty {
+            if batch.imported.isEmpty && batch.failedFiles.isEmpty {
+                problems.append("Pick a song's audio file too. To add lyrics to a song you already have, use the lyrics button on its row in Your Songs.")
+            } else {
+                problems.append("\(batch.unmatchedLyrics.joined(separator: ", ")) didn't match any audio file. Give the .lrc the same name as the song file.")
+            }
+        }
+        return problems.isEmpty ? nil : problems.joined(separator: "\n\n")
+    }
+
+    // MARK: - Lyrics for imported songs
+
+    private func pickLyrics(for song: Song) {
+        lyricsTarget = song
+        showingFileImporter = true
+    }
+
+    private func handleLyricsPick(_ result: Result<[URL], Error>, for song: Song) {
+        lyricsTarget = nil
+        switch result {
+        case .failure(let error):
+            importError = error.localizedDescription
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            if !SongImporter.attachLyrics(from: url, to: song, in: modelContext) {
+                importError = "\(url.lastPathComponent) has no timed lines. Lyrics need [mm:ss.xx] timestamps, like an .lrc from a lyrics editor."
+            }
+        }
+    }
+
+    private func removeLyrics(from song: Song) {
+        song.lyrics = []
+        try? modelContext.save()
     }
 
     // MARK: - Sidebar Layout
@@ -318,7 +369,10 @@ struct SongPickView: View {
                 SongRow(
                     song: song,
                     onPick: { battle.pickSong(song) },
-                    onToggleFavorite: { toggleFavorite(song) }
+                    onToggleFavorite: { toggleFavorite(song) },
+                    onPickLyrics: song.source == .imported ? { pickLyrics(for: song) } : nil,
+                    onRemoveLyrics: song.source == .imported && !song.lyrics.isEmpty
+                        ? { removeLyrics(from: song) } : nil
                 )
             }
         }
@@ -543,8 +597,11 @@ struct SongPickView: View {
                 .foregroundStyle(.white.opacity(0.85))
 
             if yourSongs.isEmpty {
-                emptyMessage("No uploads yet", "Use Add Song to import an .mp3, .m4a, or .wav from your device.")
+                emptyMessage("No uploads yet", "Use Add Song to import an .mp3, .m4a, or .wav from your device. Select its .lrc lyrics file too (same name) to sing along.")
             } else {
+                Text("Add synced lyrics with the lyrics button on a song, or pick a song's .lrc together with its audio in Add Song.")
+                    .font(.poppinsMedium(size: 12))
+                    .foregroundStyle(.white.opacity(0.45))
                 songList(yourSongs)
             }
         }
@@ -573,6 +630,10 @@ private struct SongRow: View {
     let song: Song
     let onPick: () -> Void
     let onToggleFavorite: () -> Void
+    /// Set for imported songs, whose lyrics are the user's own `.lrc`.
+    var onPickLyrics: (() -> Void)? = nil
+    /// Set when there are user-supplied lyrics to remove.
+    var onRemoveLyrics: (() -> Void)? = nil
 
     @State private var isHovered = false
 
@@ -606,11 +667,30 @@ private struct SongRow: View {
                             .foregroundStyle(.white.opacity(0.7))
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .background(Capsule().fill(Color.white.opacity(0.12)))
+                        if song.lyrics.isEmpty {
+                            Text("NO LYRICS")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.orange.opacity(0.85))
+                                .padding(.horizontal, 5).padding(.vertical, 1)
+                                .background(Capsule().fill(Color.orange.opacity(0.14)))
+                        }
                     }
                 }
             }
 
             Spacer()
+
+            if let onPickLyrics {
+                Button(action: onPickLyrics) {
+                    Image(systemName: song.lyrics.isEmpty ? "text.badge.plus" : "text.quote")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(song.lyrics.isEmpty ? Color.melodashBlue : .white.opacity(0.6))
+                }
+                .buttonStyle(.plain)
+                .help(song.lyrics.isEmpty ? "Add lyrics (.lrc)" : "Replace lyrics (.lrc)")
+                .accessibilityLabel(song.lyrics.isEmpty ? "Add lyrics" : "Replace lyrics")
+                .opacity(isHovered || song.lyrics.isEmpty ? 1 : 0)
+            }
 
             if let duration = song.formattedDuration {
                 Text(duration)
@@ -631,6 +711,14 @@ private struct SongRow: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onPick)
         .onHover { isHovered = $0 }
+        .contextMenu {
+            if let onPickLyrics {
+                Button(song.lyrics.isEmpty ? "Add Lyrics…" : "Replace Lyrics…", action: onPickLyrics)
+            }
+            if let onRemoveLyrics {
+                Button("Remove Lyrics", role: .destructive, action: onRemoveLyrics)
+            }
+        }
     }
 }
 

@@ -12,7 +12,10 @@
 //  Optional metadata tags like [ti:], [ar:], [offset:] are ignored except
 //  [offset:] (milliseconds, shifts every timestamp — handy to nudge sync).
 //
-//  Put `<audioFileName>.lrc` next to the audio in Melodash/Resources/.
+//  Bundled songs: put `<audioFileName>.lrc` next to the audio in
+//  Melodash/Resources/. Imported songs: the user supplies their own `.lrc`
+//  (picked alongside the audio, or attached later); it is parsed once and
+//  stored on the Song, so the file itself is not needed afterwards.
 //
 
 import Foundation
@@ -51,13 +54,31 @@ enum LyricsLoader {
         return parse(text)
     }
 
+    /// Parses a user-picked `.lrc` file. Returns nil if the file can't be read
+    /// or contains no timed lines (e.g. plain, unsynced lyrics).
+    static func loadLRC(at url: URL) -> [LyricLine]? {
+        let didScope = url.startAccessingSecurityScopedResource()
+        defer { if didScope { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        // LRC files in the wild are mostly UTF-8, but older tools write
+        // UTF-16 or Windows-1252; take the first encoding that decodes.
+        let decoded = String(data: data, encoding: .utf8)
+            ?? String(data: data, encoding: .utf16)
+            ?? String(data: data, encoding: .windowsCP1252)
+        guard let decoded else { return nil }
+        let lines = parse(decoded)
+        return lines.isEmpty ? nil : lines
+    }
+
     /// Parses LRC text into sorted lyric lines.
     static func parse(_ text: String) -> [LyricLine] {
         var offset: TimeInterval = 0
         var lines: [LyricLine] = []
 
         for raw in text.components(separatedBy: .newlines) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            // A UTF-8 byte-order mark survives decoding and would hide the
+            // first line's timestamp, so strip it along with whitespace.
+            let line = raw.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\u{FEFF}")))
             guard !line.isEmpty else { continue }
 
             // [offset:+/-milliseconds] metadata tag.
