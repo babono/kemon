@@ -33,6 +33,12 @@ enum SampleData {
     }
 
     static var songs: [Song] {
+        #if APP_STORE
+        // The tracks below are unlicensed and only for development, so the App
+        // Store build ships without them (their audio is excluded from that
+        // target too). Users import their own songs.
+        []
+        #else
         [
             // Energetic Indonesian line-dance/party anthem — high energy, joyful.
             Song(
@@ -79,5 +85,6 @@ enum SampleData {
                 displayGenre: .pop
             ),
         ]
+        #endif
     }
 }

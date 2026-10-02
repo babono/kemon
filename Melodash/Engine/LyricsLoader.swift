@@ -34,11 +34,19 @@ enum LyricsLoader {
     /// Fetches synced lyrics off the network for songs that have none locally.
     /// Only Apple Music songs qualify — bundled/imported songs rely on their
     /// `.lrc` so the timing matches the actual recording. Returns [] otherwise.
+    ///
+    /// The App Store build never fetches: the providers serve lyrics without a
+    /// publisher license (guideline 5.2), so `LyricsService` isn't even
+    /// compiled into that target. Users supply their own `.lrc` instead.
     static func remoteLyrics(for song: Song) async -> [LyricLine] {
+        #if APP_STORE
+        return []
+        #else
         guard song.source == .appleMusic else { return [] }
         return await LyricsService.fetch(title: song.title,
                                          artist: song.artist,
                                          duration: song.durationSeconds)
+        #endif
     }
 
     /// Parses `<name>.lrc` from the app bundle. Returns nil if the file is absent.

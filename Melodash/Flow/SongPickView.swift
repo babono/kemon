@@ -5,7 +5,8 @@
 //  "Pick the song!" — the current singer chooses a track. A premium space
 //  dashboard with a left sidebar (Browse / Library tabs + Lobby + Add Song) and
 //  a Discover feed, an inline Search that spans the local catalog *and* Apple
-//  Music, a browse-by-genre grid, Favorites, and Your Songs.
+//  Music, a browse-by-genre grid, Favorites, and Your Songs. The App Store
+//  build compiles Apple Music out, leaving the local catalog only.
 //
 
 import SwiftUI
@@ -33,7 +34,7 @@ struct SongPickView: View {
     @State private var importError: String?
     @State private var isImporting = false
 
-    #if canImport(MusicKit)
+    #if canImport(MusicKit) && !APP_STORE
     @State private var musicSearcher = AppleMusicSearcher()
     #endif
 
@@ -351,7 +352,7 @@ struct SongPickView: View {
                         .foregroundStyle(.white.opacity(0.85))
 
                     if songs.isEmpty {
-                        emptyMessage("No songs yet", "Add songs from Search or upload your own with Add Song.")
+                        emptyMessage("No songs yet", Copy.addSongsHint)
                     } else {
                         songList(songs)
                     }
@@ -389,8 +390,7 @@ struct SongPickView: View {
             searchField
 
             if search.trimmingCharacters(in: .whitespaces).isEmpty {
-                emptyMessage("Search your catalog and Apple Music",
-                             "Type an artist, title, or album. Local songs match instantly; Apple Music results appear below.")
+                emptyMessage(Copy.searchTitle, Copy.searchHint)
             } else {
                 // Local catalog matches.
                 VStack(alignment: .leading, spacing: 10) {
@@ -406,7 +406,7 @@ struct SongPickView: View {
                     }
                 }
 
-                #if canImport(MusicKit)
+                #if canImport(MusicKit) && !APP_STORE
                 appleMusicResults
                 #endif
             }
@@ -421,13 +421,13 @@ struct SongPickView: View {
             TextField("Search artist, title, album…", text: $search)
                 .textFieldStyle(.plain)
                 .foregroundStyle(.white)
-                #if canImport(MusicKit)
+                #if canImport(MusicKit) && !APP_STORE
                 .onChange(of: search) { _, newValue in musicSearcher.schedule(term: newValue) }
                 #endif
             if !search.isEmpty {
                 Button {
                     search = ""
-                    #if canImport(MusicKit)
+                    #if canImport(MusicKit) && !APP_STORE
                     musicSearcher.clear()
                     #endif
                 } label: {
@@ -444,12 +444,12 @@ struct SongPickView: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.white.opacity(0.12), lineWidth: 1)
         )
-        #if canImport(MusicKit)
+        #if canImport(MusicKit) && !APP_STORE
         .task { await musicSearcher.requestAuthorizationIfNeeded() }
         #endif
     }
 
-    #if canImport(MusicKit)
+    #if canImport(MusicKit) && !APP_STORE
     @ViewBuilder
     private var appleMusicResults: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -508,7 +508,7 @@ struct SongPickView: View {
     private var genreGridView: some View {
         VStack(alignment: .leading, spacing: 16) {
             if populatedGenres.isEmpty {
-                emptyMessage("No songs yet", "Add songs from Search or upload your own to browse by genre.")
+                emptyMessage("No songs yet", Copy.addSongsHint)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 24)], spacing: 28) {
                     ForEach(populatedGenres, id: \.self) { genre in
@@ -619,6 +619,21 @@ struct SongPickView: View {
         }
         .padding(.top, 10)
     }
+}
+
+// MARK: - Build-dependent copy
+
+/// Wording that differs because the App Store build has no Apple Music.
+private enum Copy {
+    #if canImport(MusicKit) && !APP_STORE
+    static let addSongsHint = "Add songs from Search or upload your own with Add Song."
+    static let searchTitle = "Search your catalog and Apple Music"
+    static let searchHint = "Type an artist, title, or album. Local songs match instantly; Apple Music results appear below."
+    #else
+    static let addSongsHint = "Upload your own .mp3, .m4a, or .wav with Add Song — select its .lrc lyrics file too."
+    static let searchTitle = "Search your songs"
+    static let searchHint = "Type an artist or title."
+    #endif
 }
 
 // MARK: - Selectable song row
@@ -772,7 +787,7 @@ private struct GenreTile: View {
     }
 }
 
-#if canImport(MusicKit)
+#if canImport(MusicKit) && !APP_STORE
 import MusicKit
 
 /// An Apple Music search hit shown inline in the Search tab.

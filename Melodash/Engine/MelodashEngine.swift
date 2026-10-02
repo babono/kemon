@@ -237,7 +237,7 @@ final class MelodashEngine {
     /// Chooses the playback source for the song. Apple Music songs play through
     /// MusicKit; everything else plays locally (and supports suppression).
     private func makePlaybackSource(for song: Song) -> PlaybackSource {
-        #if canImport(MusicKit)
+        #if canImport(MusicKit) && !APP_STORE
         if song.source == .appleMusic {
             return MusicKitPlaybackSource()
         }

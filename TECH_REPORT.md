@@ -502,16 +502,23 @@ Two consequences worth remembering: `CURRENT_PROJECT_VERSION` must increment eac
 orders by it, and the releases page on the site sorts by it), and the appcast's enclosure `length`
 must match the DMG byte-for-byte or Sparkle silently stops offering the update.
 
-### 13.4 Why not the App Store
+### 13.4 The Mac App Store build
 
-The obstacles are content and process, not tooling.
+The **Melodash App Store** target builds the same sources with `APP_STORE` set, its own
+`AppStore/Info.plist` and sandboxed `AppStore/Melodash.entitlements`, and no Sparkle package. Its
+synchronized-folder exception set leaves out `LyricsService`, `MusicKitPlaybackSource`,
+`AppleMusicSearcher`, and the bundled songs and `.lrc` files. The result: imported songs only, with
+lyrics only from the user's own `.lrc`. `scripts/release-appstore.sh` archives it and refuses to
+export a bundle that still contains any of the excluded pieces.
+
+The risks below are why the store build leaves those pieces out; the direct build keeps them.
 
 | Risk | Detail |
 |---|---|
 | **Lyrics** (likely blocker) | `LyricsService` pulls synced lyrics from LRCLIB and a scraping aggregator — unlicensed distribution of licensed content, **guideline 5.2**. Lyrics are on screen during every performance. |
 | **Apple Music terms** | Catalog playback as karaoke backing, scored in real time, stretches the API's limits on derivative/manipulated use — compounded by third-party lyrics over Apple's licensed audio. |
 | **Reviewability** | A 2–5 player local singing game needs a reviewer to sing. Without a demo video, review notes, and a local-import path that works with no Apple Music subscription, "unable to review" is the likely outcome. |
-| **Sandbox + Sparkle** | A Mac App Store build is a fork: re-add the App Sandbox, and remove Sparkle entirely — third-party updaters are disallowed. |
+| **Sandbox + Sparkle** | The store requires the App Sandbox and disallows third-party updaters, hence a separate target rather than a flag. |
 | **Face data** | On-device Vision, nothing transmitted — defensible, but the privacy labels must say so and review notes should state it up front. |
 
 **The App Store Connect record should be kept, not deleted.** An unsubmitted record costs nothing;

@@ -9,9 +9,8 @@
 
 	     Dropping the sandbox also lets imported songs be re-opened by plain
 	     path across launches, rather than only through security-scoped
-	     bookmarks. If Melodash ever goes to the Mac App Store, re-add
-	     com.apple.security.app-sandbox, the network-client key, and
-	     com.apple.security.files.user-selected.read-only. -->
+	     bookmarks. The Mac App Store build uses its own sandboxed file,
+	     AppStore/Melodash.entitlements. -->
 
 	<!-- Front / FaceTime camera for emotion scoring. -->
 	<key>com.apple.security.device.camera</key>
