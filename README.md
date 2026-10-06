@@ -182,13 +182,13 @@ Why the store build is reduced:
 
 Still to do before submitting:
 
-- **Reviewability.** With no bundled songs, the store build opens empty. Ship one royalty-free demo
-  song with its `.lrc`, plus review notes and a demo video. Without them, a reviewer who can't
+- **Reviewability.** The store build ships one song, the demo below, so a reviewer can play a
+  battle straight away. Add review notes and a demo video too. Without them, a reviewer who can't
   play a singing game is likely to answer "unable to review."
 - **Face data** draws reviewer attention. Vision runs on-device and nothing is transmitted (the
   store build has no network entitlement at all); the privacy nutrition labels and review notes
   should say so.
-- **Sound effects and BGM** (`Resources/*.mp3`) ship in both builds. Confirm they're licensed.
+- **Sound effects and BGM** (`Resources/*.mp3`) ship in both builds. They are royalty-free.
 
 A sandboxed app keeps its data in `~/Library/Containers/me.babonoo.kemon`, so someone moving from
 the DMG to the store build starts with an empty library.
@@ -205,7 +205,14 @@ lyrics for any song, and would remove the legal risk the direct build still carr
 
 ## Content & licensing
 
-The songs bundled in the repo are for **development and internal testing only** and are not licensed
+**The demo song, "When the Saints Go Marching In"** (`Resources/WhenTheSaints.m4a` + `.lrc`), is the
+only song cleared for release, and the only one in the App Store build. The tune and lyrics are a
+traditional spiritual in the public domain, and the recording is ours:
+`scripts/make-demo-song.swift` synthesizes every instrument from scratch (no samples or sound banks)
+and writes the `.lrc` from the same note data, so the lyrics stay in sync. To regenerate it, follow
+the usage block at the top of that script.
+
+The other songs bundled in the repo are for **development and internal testing only** and are not licensed
 for distribution. Shipping a public build with recognizable songs requires the full music-licensing
 stack (mechanical + sync + master + performance + lyric-display rights). For a wider beta, swap to
 royalty-free/owned content. Apple Music lyrics are fetched at runtime from public providers (LRCLIB

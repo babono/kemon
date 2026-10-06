@@ -83,11 +83,16 @@ for host in lrclib.net hf.space; do
   fi
 done
 
-if ls "$ARCHIVED_APP/Contents/Resources/" | grep -qE '\.(m4a|lrc)$'; then
-  die "Bundled songs or lyrics are in the bundle. They're unlicensed; exclude them from the target."
+# The only song allowed is the demo, which scripts/make-demo-song.swift renders
+# from a public-domain tune.
+UNLICENSED="$(ls "$ARCHIVED_APP/Contents/Resources/" | grep -E '\.(m4a|lrc)$' | grep -v '^WhenTheSaints\.' || true)"
+if [ -n "$UNLICENSED" ]; then
+  die "Unlicensed songs or lyrics are in the bundle: $UNLICENSED. Exclude them from the target."
 fi
+[ -f "$ARCHIVED_APP/Contents/Resources/WhenTheSaints.m4a" ] \
+  || die "The demo song is missing. Without it the app opens empty and review can't play a battle."
 
-echo "OK: sandboxed, no Sparkle, no lyric scraping, no bundled songs."
+echo "OK: sandboxed, no Sparkle, no lyric scraping, only the demo song."
 
 # --- export ------------------------------------------------------------------
 
