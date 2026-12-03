@@ -3,6 +3,24 @@
     <channel>
         <title>Melodash</title>
         <item>
+            <title>1.1</title>
+            <pubDate>Thu, 03 Dec 2026 11:20:45 +0800</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<ul>
+  <li><strong>Bring your own lyrics.</strong> Add an <code>.lrc</code> file to any imported song to sing along with synced lyrics. Pick the audio and its <code>.lrc</code> together, or add, replace and remove lyrics from a song's menu.</li>
+  <li><strong>A demo song to start with.</strong> "When the Saints Go Marching In" now comes built in, so there's always something to sing.</li>
+  <li><strong>New player avatars.</strong> Choose from 12 emoji, including an alien, a robot, an astronaut and a panda.</li>
+  <li><strong>Fixes.</strong> Mic Roulette now lands on the right player's avatar, and VoiceOver can pick songs from the song list.</li>
+</ul>
+]]></description>
+            <enclosure url="https://www.melodash.app/releases/Melodash-1.1.dmg" length="31244569" type="application/octet-stream" sparkle:edSignature="1t88f9AO5bSwuHWG1+vRfG0nRK2o1LMG+Z1oi37rU/W1xxcgVXrSBHnuX+td4RxbMDW0LK83IiHClmVZiD2RAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://www.melodash.app/releases/Melodash2-1.delta" sparkle:deltaFrom="1" length="4221578" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="977840" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+ayzNKzUObvSt+g1VC4WZjY9AFLQNIKINN/9kDKks//MMtvdxAfk71O6R/4hU8G7soLsQ+++QRmLwKgNji7AAg=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>1.0</title>
             <pubDate>Wed, 09 Sep 2026 13:26:57 +0800</pubDate>
             <sparkle:version>1</sparkle:version>
