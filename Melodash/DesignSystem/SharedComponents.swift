@@ -114,16 +114,27 @@ struct GenreTileArtwork: View {
     }
 }
 
-/// A player's avatar image, or the dimmed placeholder when none
-/// has been chosen yet. Resizable; callers apply their own frame and clip shape.
+/// A player's avatar emoji filling a `size`-point square, or the dimmed
+/// placeholder when none has been chosen yet.
 struct AvatarImage: View {
-    let imageName: String?
+    let avatar: Avatar?
+    let size: CGFloat
+    var placeholderOpacity: Double = 0.4
 
     var body: some View {
-        if let imageName, !imageName.isEmpty {
-            Image(imageName).resizable()
+        if let avatar {
+            Text(avatar.emoji)
+                .font(.system(size: size * 0.82))
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+                .frame(width: size, height: size)
+                .accessibilityLabel(avatar.name)
         } else {
-            Image("avatar-placeholder").resizable().opacity(0.4)
+            Image("avatar-placeholder")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .opacity(placeholderOpacity)
         }
     }
 }

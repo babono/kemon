@@ -74,10 +74,7 @@ struct AvatarPickView: View {
                                             .shadow(color: Color.melodashBlue, radius: isAvatarSelectedForCurrentPlayer(avatar) ? 8 : 0)
                                     )
 
-                                Image(avatar.imageName)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 78, height: 78)
+                                AvatarImage(avatar: avatar, size: 78)
 
                                 // "Taken" badge for avatars another player already owns.
                                 if let takenBy {
@@ -179,16 +176,9 @@ private struct PlayerSlotCard: View {
                             )
                         
                         if let avatar = player.avatar {
-                            Image(avatar.imageName)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 50, height: 50)
+                            AvatarImage(avatar: avatar, size: 50)
                         } else {
-                            Image("avatar-placeholder")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 32, height: 32)
-                                .opacity(0.25)
+                            AvatarImage(avatar: nil, size: 32, placeholderOpacity: 0.25)
                         }
                     }
                     

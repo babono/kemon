@@ -212,10 +212,9 @@ traditional spiritual in the public domain, and the recording is ours:
 and writes the `.lrc` from the same note data, so the lyrics stay in sync. To regenerate it, follow
 the usage block at the top of that script.
 
-**Player avatars** (`avatar-1` … `avatar-12`) are drawn by `scripts/make-avatars.swift` in Core
-Graphics, so they're ours. They replaced Apple Memoji images, which are Apple's artwork and can't
-ship as an app's own avatars. Rerun the script to change them; keep the names in `Avatar.catalog`
-(`Models/Player.swift`) in the same order.
+**Player avatars** are standard emoji (`Avatar.catalog` in `Models/Player.swift`), drawn with the
+system emoji font like any other text. They replaced Apple Memoji images, which are Apple's artwork
+and can't ship as an app's own avatars.
 
 The other songs bundled in the repo are for **development and internal testing only** and are not licensed
 for distribution. Shipping a public build with recognizable songs requires the full music-licensing
