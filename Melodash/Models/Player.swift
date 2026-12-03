@@ -8,13 +8,22 @@
 
 import Foundation
 
-/// A pickable player avatar backed by a Memoji-style image asset.
+/// A pickable player avatar. The art is drawn by `scripts/make-avatars.swift`;
+/// `names` must stay in the same order as the characters there.
 struct Avatar: Identifiable, Equatable {
     let id: Int
     let imageName: String
+    /// What VoiceOver reads for this avatar.
+    let name: String
 
-    static let catalog: [Avatar] = (1...12).map {
-        Avatar(id: $0 - 1, imageName: "memoji-\($0)")
+    private static let names = [
+        "Green Alien", "Purple Cyclops", "Astronaut", "Robot",
+        "Three-Eyed Blob", "Space Cat", "Headphone Alien", "Star",
+        "Octopus", "Ringed Planet", "Moon", "UFO Pilot",
+    ]
+
+    static let catalog: [Avatar] = names.enumerated().map { index, name in
+        Avatar(id: index, imageName: "avatar-\(index + 1)", name: name)
     }
 }
 
