@@ -103,7 +103,10 @@ struct TurnOrderView: View {
         SlotReelView(
             position: position,
             players: battle.players,
-            targetPlayerIndex: battle.order.indices.contains(position) ? battle.order[position] : 0,
+            // Read lazily: the reel starts spinning from an `isSpinning`
+            // change, and a captured index could still be the pre-shuffle one,
+            // landing each reel on the wrong player's avatar.
+            targetPlayerIndex: { battle.order.indices.contains(position) ? battle.order[position] : 0 },
             isSpinning: isSpinning,
             spinDuration: 1.5 + Double(position) * 0.4,
             onFinished: {
@@ -184,11 +187,13 @@ struct TurnOrderView: View {
     }
 
     private func triggerSpin() {
+        // Shuffle before spinning, so the reels already see the new order when
+        // they read their target.
+        withAnimation { battle.randomizeOrder() }
         finishedReelsCount = 0
         isSpinning = true
         hasSpun = true
         SoundManager.shared.startSpinning()
-        withAnimation { battle.randomizeOrder() }
     }
 }
 
@@ -225,7 +230,8 @@ private struct NumberBadge: View {
 private struct SlotReelView: View {
     let position: Int
     let players: [Player]
-    let targetPlayerIndex: Int
+    /// The player this reel lands on, read at spin time (see the call site).
+    let targetPlayerIndex: () -> Int
     let isSpinning: Bool
     let spinDuration: Double
     let onFinished: () -> Void
@@ -286,8 +292,9 @@ private struct SlotReelView: View {
     }
 
     private func setupReel(center: CGFloat) {
-        if targetPlayerIndex < players.count {
-            reelItems = [players[targetPlayerIndex]]
+        let target = targetPlayerIndex()
+        if target < players.count {
+            reelItems = [players[target]]
         } else {
             reelItems = players.isEmpty ? [] : [players[0]]
         }
@@ -296,6 +303,7 @@ private struct SlotReelView: View {
 
     private func startSpin(center: CGFloat) {
         guard !players.isEmpty else { return }
+        let target = targetPlayerIndex()
 
         let currentItem = reelItems.first ?? players[0]
         var items: [Player] = [currentItem]
@@ -304,7 +312,7 @@ private struct SlotReelView: View {
         for _ in 0..<totalItems {
             if let randomPlayer = players.randomElement() { items.append(randomPlayer) }
         }
-        if targetPlayerIndex < players.count { items.append(players[targetPlayerIndex]) }
+        if target < players.count { items.append(players[target]) }
 
         reelItems = items
         scrollOffset = center
@@ -315,8 +323,8 @@ private struct SlotReelView: View {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + spinDuration) {
-            if targetPlayerIndex < players.count {
-                reelItems = [players[targetPlayerIndex]]
+            if target < players.count {
+                reelItems = [players[target]]
                 scrollOffset = center
             }
             onFinished()
