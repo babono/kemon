@@ -114,7 +114,7 @@ struct GenreTileArtwork: View {
     }
 }
 
-/// A player's Memoji-style avatar image, or the dimmed placeholder when none
+/// A player's avatar image, or the dimmed placeholder when none
 /// has been chosen yet. Resizable; callers apply their own frame and clip shape.
 struct AvatarImage: View {
     let imageName: String?

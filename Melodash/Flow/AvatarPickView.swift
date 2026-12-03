@@ -3,7 +3,7 @@
 //  Melodash
 //
 //  Fighter selection screen: Shows all player slots at the top, a grid of 12
-//  Memojis below it, inline name editor, and transitions directly to TurnOrderView.
+//  avatars below it, inline name editor, and transitions directly to TurnOrderView.
 //
 
 import SwiftUI
@@ -96,6 +96,8 @@ struct AvatarPickView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(takenBy != nil)
+                        .accessibilityLabel(avatar.name)
+                        .accessibilityValue(takenBy.map { "Taken by player \($0 + 1)" } ?? "")
                     }
                 }
             }
