@@ -18,3 +18,4 @@ mlproject/
 # needs past DMGs present locally to keep listing them in the feed — keep them
 # out of git, keep them on disk. appcast.xml itself stays tracked.
 releases/*.dmg
+releases/*.delta
