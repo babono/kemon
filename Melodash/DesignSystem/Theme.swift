@@ -192,18 +192,7 @@ struct AvatarBubble: View {
                         .stroke(Color.white.opacity(0.15), lineWidth: 1)
                 )
             
-            if let avatar {
-                Image(avatar.imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size * 0.72, height: size * 0.72)
-            } else {
-                Image("avatar-placeholder")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size * 0.72, height: size * 0.72)
-                    .opacity(0.4)
-            }
+            AvatarImage(avatar: avatar, size: size * 0.72)
         }
         .frame(width: size, height: size)
         .overlay {

@@ -8,22 +8,22 @@
 
 import Foundation
 
-/// A pickable player avatar. The art is drawn by `scripts/make-avatars.swift`;
-/// `names` must stay in the same order as the characters there.
+/// A pickable player avatar: a standard emoji, drawn with the system emoji
+/// font like any other text. (Not Memoji images: those are Apple's artwork.)
 struct Avatar: Identifiable, Equatable {
     let id: Int
-    let imageName: String
+    let emoji: String
     /// What VoiceOver reads for this avatar.
     let name: String
 
-    private static let names = [
-        "Green Alien", "Purple Cyclops", "Astronaut", "Robot",
-        "Three-Eyed Blob", "Space Cat", "Headphone Alien", "Star",
-        "Octopus", "Ringed Planet", "Moon", "UFO Pilot",
+    private static let choices: [(emoji: String, name: String)] = [
+        ("👽", "Alien"), ("🤖", "Robot"), ("👾", "Space Invader"), ("🧑‍🚀", "Astronaut"),
+        ("🐱", "Cat"), ("🐶", "Dog"), ("🦊", "Fox"), ("🐼", "Panda"),
+        ("🐸", "Frog"), ("🐙", "Octopus"), ("🦄", "Unicorn"), ("🐵", "Monkey"),
     ]
 
-    static let catalog: [Avatar] = names.enumerated().map { index, name in
-        Avatar(id: index, imageName: "avatar-\(index + 1)", name: name)
+    static let catalog: [Avatar] = choices.enumerated().map { index, choice in
+        Avatar(id: index, emoji: choice.emoji, name: choice.name)
     }
 }
 

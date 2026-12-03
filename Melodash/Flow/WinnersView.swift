@@ -230,9 +230,7 @@ struct WinnersView: View {
 
     @ViewBuilder
     private func avatarImage(_ player: Player, size: CGFloat) -> some View {
-        AvatarImage(imageName: player.avatar?.imageName)
-            .scaledToFit()
-            .frame(width: size, height: size)
+        AvatarImage(avatar: player.avatar, size: size)
     }
 }
 

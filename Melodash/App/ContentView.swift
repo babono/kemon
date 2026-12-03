@@ -68,7 +68,7 @@ struct ContentView: View {
                     song: song,
                     engine: engine,
                     playerName: battle.currentPlayer?.displayName ?? "",
-                    avatarImageName: battle.currentPlayer?.avatar?.imageName ?? "",
+                    avatar: battle.currentPlayer?.avatar,
                     onCancel: { battle.changeSong() }
                 ) { result in
                     battle.showResult(result)

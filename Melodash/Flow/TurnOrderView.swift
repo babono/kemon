@@ -280,14 +280,9 @@ private struct SlotReelView: View {
     @ViewBuilder
     private func avatar(_ player: Player) -> some View {
         if let avatar = player.avatar {
-            Image(avatar.imageName)
-                .resizable().scaledToFit()
-                .frame(width: 82, height: 82)
+            AvatarImage(avatar: avatar, size: 82)
         } else {
-            Image("avatar-placeholder")
-                .resizable().scaledToFit()
-                .frame(width: 52, height: 52)
-                .opacity(0.3)
+            AvatarImage(avatar: nil, size: 52, placeholderOpacity: 0.3)
         }
     }
 

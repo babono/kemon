@@ -140,9 +140,7 @@ struct ResultView: View {
                     Capsule().stroke(Color.melodashInkBlue, lineWidth: 1.5)
                 )
 
-            AvatarImage(imageName: player.avatar?.imageName)
-                .scaledToFit()
-                .frame(width: 150, height: 150)
+            AvatarImage(avatar: player.avatar, size: 150)
         }
         .padding(28)
         .frame(width: 260, height: 320)
@@ -188,18 +186,7 @@ struct ResultView: View {
             HStack(spacing: 18) {
                 // Avatar in a cyan mini-card with a name capsule, mockup-style.
                 VStack(spacing: 8) {
-                    if let imageName = upcoming.avatar?.imageName {
-                        Image(imageName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 56, height: 56)
-                    } else {
-                        Image("avatar-placeholder")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 56, height: 56)
-                            .opacity(0.5)
-                    }
+                    AvatarImage(avatar: upcoming.avatar, size: 56, placeholderOpacity: 0.5)
 
                     Text(upcoming.displayName)
                         .font(.poppinsBold(size: 12))

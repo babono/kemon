@@ -16,8 +16,8 @@ struct PerformanceView: View {
     @Bindable var engine: MelodashEngine
     /// The singer taking this turn (shown in the header).
     var playerName: String = ""
-    /// Avatar image name for the current player.
-    var avatarImageName: String = ""
+    /// The current player's avatar.
+    var avatar: Avatar? = nil
     /// Called when the singer backs out to pick a different song (no scoring).
     var onCancel: () -> Void = {}
     /// Called with the final score breakdown when the singer taps Continue.
@@ -116,12 +116,8 @@ struct PerformanceView: View {
             // Player badge
             if !playerName.isEmpty {
                 HStack(spacing: 8) {
-                    if !avatarImageName.isEmpty {
-                        Image(avatarImageName)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 28, height: 28)
-                            .clipShape(Circle())
+                    if let avatar {
+                        AvatarImage(avatar: avatar, size: 28)
                     }
                     Text(playerName.uppercased())
                         .font(.poppinsBold(size: 13))
@@ -361,8 +357,8 @@ struct PerformanceView: View {
 
     @ViewBuilder
     private func avatarSquare(size: CGFloat) -> some View {
-        if !avatarImageName.isEmpty {
-            Image(avatarImageName).resizable().scaledToFit().frame(width: size, height: size)
+        if let avatar {
+            AvatarImage(avatar: avatar, size: size)
         } else {
             Image("avatar-placeholder").resizable().scaledToFit()
                 .frame(width: size * 0.7, height: size * 0.7).opacity(0.4)
