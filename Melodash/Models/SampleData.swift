@@ -3,6 +3,7 @@
 //  Melodash
 //
 //  The bundled catalog. Songs map to the .m4a files in Melodash/Resources/.
+//  Only `demoSong` is licensed for release; the rest are development material.
 //  Timed lyrics are loaded at runtime from a matching `<name>.lrc` file (see
 //  LyricsLoader); the stored `lyrics` array is left empty here.
 //
@@ -32,8 +33,30 @@ enum SampleData {
         try? context.save()
     }
 
+    /// The one song both builds ship: a public-domain tune in an arrangement
+    /// rendered by `scripts/make-demo-song.swift`, so it's ours outright and
+    /// gives an App Store reviewer something to sing straight away.
+    static var demoSong: Song {
+        Song(
+            title: "When the Saints Go Marching In",
+            artist: "Traditional",
+            audioFileName: "WhenTheSaints",
+            genre: .upliftingJoy,
+            lyrics: [],
+            durationSeconds: 149,
+            displayGenre: .jazz
+        )
+    }
+
     static var songs: [Song] {
+        #if APP_STORE
+        // The other tracks are unlicensed and only for development, so the App
+        // Store build ships without them (their audio is excluded from that
+        // target too). Users import their own songs.
+        [demoSong]
+        #else
         [
+            demoSong,
             // Energetic Indonesian line-dance/party anthem — high energy, joyful.
             Song(
                 title: "Maumere",
@@ -79,5 +102,6 @@ enum SampleData {
                 displayGenre: .pop
             ),
         ]
+        #endif
     }
 }

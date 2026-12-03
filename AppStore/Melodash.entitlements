@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store build. The store requires the App Sandbox; the
+	     direct-download build (Melodash/Melodash.entitlements) runs without
+	     it under the hardened runtime instead. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+
+	<!-- Front / FaceTime camera for emotion scoring. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Microphone for pitch / timing scoring. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+
+	<!-- Songs and .lrc files the user picks in the open panel. Imported songs
+	     are re-opened later through security-scoped bookmarks. -->
+	<key>com.apple.security.files.user-selected.read-only</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+
+	<!-- No network entitlement: this build has no Apple Music and fetches no
+	     lyrics, so nothing leaves the Mac. -->
+</dict>
+</plist>

@@ -12,6 +12,7 @@
 
 /* Begin PBXFileReference section */
 		CE9CE3D52FF4D5D000787D87 /* Melodash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Melodash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA5700000000000000000002 /* Melodash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Melodash.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -22,6 +23,23 @@
 			);
 			target = CE9CE3D42FF4D5D000787D87 /* Melodash */;
 		};
+		AA5700000000000000000009 /* Exceptions for "Melodash" folder in "Melodash App Store" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Engine/LyricsService.swift,
+				Engine/MusicKitPlaybackSource.swift,
+				Flow/AppleMusicSearcher.swift,
+				Resources/Butterflies_BrentFaiyaz.m4a,
+				Resources/Despacito.lrc,
+				Resources/GetYou_DanielCaesar.m4a,
+				Resources/Info.plist,
+				Resources/MasBahlilGanteng.m4a,
+				Resources/Maumere.m4a,
+				Resources/MyWay_FrankSinatra.lrc,
+				Resources/MyWay_FrankSinatra.m4a,
+			);
+			target = AA5700000000000000000001 /* Melodash App Store */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -29,6 +47,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				AABBCCDD2FF4D5D000787D87 /* Exceptions for "Melodash" folder in "Melodash" target */,
+				AA5700000000000000000009 /* Exceptions for "Melodash" folder in "Melodash App Store" target */,
 			);
 			path = Melodash;
 			sourceTree = "<group>";
@@ -41,6 +60,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				DE01000000000000000000A3 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA5700000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +85,7 @@
 			isa = PBXGroup;
 			children = (
 				CE9CE3D52FF4D5D000787D87 /* Melodash.app */,
+				AA5700000000000000000002 /* Melodash.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -89,6 +116,28 @@
 			productReference = CE9CE3D52FF4D5D000787D87 /* Melodash.app */;
 			productType = "com.apple.product-type.application";
 		};
+		AA5700000000000000000001 /* Melodash App Store */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA5700000000000000000006 /* Build configuration list for PBXNativeTarget "Melodash App Store" */;
+			buildPhases = (
+				AA5700000000000000000003 /* Sources */,
+				AA5700000000000000000004 /* Frameworks */,
+				AA5700000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CE9CE3D72FF4D5D000787D87 /* Melodash */,
+			);
+			name = "Melodash App Store";
+			packageProductDependencies = (
+			);
+			productName = Melodash;
+			productReference = AA5700000000000000000002 /* Melodash.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -100,6 +149,9 @@
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					CE9CE3D42FF4D5D000787D87 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					AA5700000000000000000001 = {
 						CreatedOnToolsVersion = 26.6;
 					};
 				};
@@ -122,6 +174,7 @@
 			projectRoot = "";
 			targets = (
 				CE9CE3D42FF4D5D000787D87 /* Melodash */,
+				AA5700000000000000000001 /* Melodash App Store */,
 			);
 		};
 /* End PBXProject section */
@@ -134,10 +187,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA5700000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		CE9CE3D12FF4D5D000787D87 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA5700000000000000000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -356,6 +423,90 @@
 			};
 			name = Release;
 		};
+		AA5700000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = AppStore/Melodash.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U96VKD93X4;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AppStore/Info.plist;
+				INFOPLIST_KEY_ATSApplicationFontsPath = .;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Melodash uses the front camera to read your expressions and score how well they match the song's vibe.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Melodash listens to your singing to score your pitch, timing, and dynamics.";
+				INFOPLIST_KEY_UIAppFonts = "Poppins-Medium.ttf Poppins-Bold.ttf Orbitron-Bold.ttf Poppins-Black.ttf Orbitron-Black.ttf Orbitron-Regular.ttf";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.babonoo.kemon;
+				PRODUCT_NAME = Melodash;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA5700000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = AppStore/Melodash.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U96VKD93X4;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AppStore/Info.plist;
+				INFOPLIST_KEY_ATSApplicationFontsPath = .;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Melodash uses the front camera to read your expressions and score how well they match the song's vibe.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Melodash listens to your singing to score your pitch, timing, and dynamics.";
+				INFOPLIST_KEY_UIAppFonts = "Poppins-Medium.ttf Poppins-Bold.ttf Orbitron-Bold.ttf Poppins-Black.ttf Orbitron-Black.ttf Orbitron-Regular.ttf";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.babonoo.kemon;
+				PRODUCT_NAME = Melodash;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APP_STORE";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -373,6 +524,15 @@
 			buildConfigurations = (
 				CE9CE3E32FF4D5D100787D87 /* Debug */,
 				CE9CE3E42FF4D5D100787D87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA5700000000000000000006 /* Build configuration list for PBXNativeTarget "Melodash App Store" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA5700000000000000000007 /* Debug */,
+				AA5700000000000000000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

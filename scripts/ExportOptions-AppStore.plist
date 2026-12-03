@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store build ("Melodash App Store" target). The direct
+	     download uses ExportOptions.plist (Developer ID) instead. -->
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>teamID</key>
+	<string>U96VKD93X4</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<!-- Writes a .pkg. release-appstore.sh --upload switches this to
+	     "upload" so the export sends the build straight to App Store Connect. -->
+	<key>destination</key>
+	<string>export</string>
+</dict>
+</plist>

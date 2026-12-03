@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Info.plist for the Mac App Store target. Same as
+	     Melodash/Resources/Info.plist minus the Sparkle keys: the store
+	     delivers updates, and a self-updater is grounds for rejection. -->
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Poppins-Medium.ttf</string>
+		<string>Poppins-Bold.ttf</string>
+		<string>Orbitron-Bold.ttf</string>
+		<string>Poppins-Black.ttf</string>
+		<string>Orbitron-Black.ttf</string>
+		<string>Orbitron-Regular.ttf</string>
+	</array>
+</dict>
+</plist>

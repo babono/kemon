@@ -7,10 +7,13 @@
 
 import SwiftUI
 import SwiftData
+#if !APP_STORE
 import Sparkle
+#endif
 
 @main
 struct MelodashApp: App {
+    #if !APP_STORE
     /// Sparkle's updater. Melodash ships direct from melodash.app rather than
     /// the App Store, so nothing else will tell users a new build exists.
     ///
@@ -22,6 +25,7 @@ struct MelodashApp: App {
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
+    #endif
 
     private let sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -42,6 +46,9 @@ struct MelodashApp: App {
                 .frame(minWidth: 1152, idealWidth: 1280, maxWidth: .infinity, minHeight: 720, idealHeight: 800, maxHeight: .infinity)
         }
         .modelContainer(sharedModelContainer)
+        #if !APP_STORE
+        // The App Store build has no updater: the store delivers updates, and
+        // guideline 2.4.5 forbids apps updating themselves.
         .commands {
             // Puts "Check for Updates…" in the app menu, where macOS users
             // look for it. The item disables itself while a check is running.
@@ -49,8 +56,11 @@ struct MelodashApp: App {
                 CheckForUpdatesView(updater: updaterController.updater)
             }
         }
+        #endif
     }
 }
+
+#if !APP_STORE
 
 /// Menu item backing "Check for Updates…".
 ///
@@ -73,3 +83,4 @@ private struct CheckForUpdatesView: View {
         .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
     }
 }
+#endif

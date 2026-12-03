@@ -7,8 +7,9 @@ per-turn score. A space-themed wizard runs the whole battle — setup, avatars, 
 turn order, per-turn results, and a final podium.
 
 Everything runs **on-device** with Apple frameworks only — **Vision + Core ML** for expression,
-**AVAudioEngine + Accelerate** for voice, **MusicKit** for Apple Music. Ships for **macOS**,
-distributed direct from [melodash.app](https://www.melodash.app/).
+**AVAudioEngine + Accelerate** for voice, **MusicKit** for Apple Music. Ships for **macOS** in two
+builds: the full app direct from [melodash.app](https://www.melodash.app/), and a reduced Mac App
+Store build (see [Distribution](#distribution)).
 
 > **Deep dive:** [`TECH_REPORT.md`](TECH_REPORT.md) has the full system architecture, the scoring
 > formulas, the audio-session choreography, and the design decisions (with diagrams).
@@ -34,8 +35,13 @@ Every song plays through one seam (`PlaybackSource`) so the rest of the app is i
 | Source | Playback | Vocal-suppress | Lyrics |
 |---|---|---|---|
 | **Bundled** (`.m4a` in the app) | `AVAudioEngine` | ✅ center-channel | bundled `.lrc` |
-| **Imported** (user's own file) | `AVAudioEngine` | ✅ center-channel | — |
+| **Imported** (user's own file) | `AVAudioEngine` | ✅ center-channel | user's own `.lrc` |
 | **Apple Music** (MusicKit) | `ApplicationMusicPlayer` | ❌ (DRM — no sample access) | fetched at runtime |
+
+Imported songs get lyrics from an `.lrc` the user supplies: picked together with the audio in
+**Add Song** (paired by file name), or attached later from the lyrics button on the song's row. An
+`.lrc` sitting next to the audio is also picked up automatically in the direct build, which can read
+it without the sandbox. The file is parsed once and stored on the `Song`.
 
 For local songs the backing track and the mic share one `AVAudioEngine`, so voice-processing
 **echo cancellation** keeps the captured voice clean on speaker. Apple Music plays the full mix
@@ -111,8 +117,23 @@ file needed.
 
 ## Distribution
 
-Melodash ships **direct from [melodash.app](https://www.melodash.app/)**, not through the Mac App
-Store.
+Melodash ships as **two builds of one codebase**, as two targets in the project:
+
+| | **Melodash** (direct) | **Melodash App Store** |
+|---|---|---|
+| Channel | DMG from [melodash.app](https://www.melodash.app/) | Mac App Store |
+| Songs | Bundled, imported, Apple Music | Imported only |
+| Lyrics | Bundled `.lrc`, user `.lrc`, fetched for Apple Music | User `.lrc` only |
+| Updates | Sparkle | The store |
+| Sandbox | No (hardened runtime) | Yes |
+| Entitlements / Info.plist | `Melodash/Melodash.entitlements`, `Melodash/Resources/Info.plist` | `AppStore/Melodash.entitlements`, `AppStore/Info.plist` |
+
+The App Store target compiles with `APP_STORE` set, which removes Sparkle, the Apple Music UI and
+playback, and network lyrics. It also excludes `LyricsService.swift`, the MusicKit files, and the
+bundled songs and `.lrc` files from the target entirely, so none of them are in the binary. Both
+use the bundle ID `me.babonoo.kemon`.
+
+### Direct build
 
 ```sh
 scripts/release.sh            # archive → Developer ID → notarize → staple → DMG → appcast
@@ -137,25 +158,40 @@ Signing, notarization and Gatekeeper all pass happily on a binary that cannot re
 frameworks — an early build shipped crashing at launch on a bad `@rpath` and cleared every one of
 those checks. **Always install from the DMG to `/Applications` and launch it** before publishing.
 
-### Why not the App Store
+### App Store build
 
-Nothing here is blocked by Apple's *tooling*; the obstacles are content and review-process ones.
+```sh
+scripts/release-appstore.sh           # archive → verify → export a .pkg for Transporter
+scripts/release-appstore.sh --upload  # archive → verify → upload to App Store Connect
+```
 
-1. **Lyrics — the likely blocker.** `Engine/LyricsService.swift` fetches synced lyrics from LRCLIB
-   and an aggregator scraping Genius/Musixmatch/NetEase. That is unlicensed distribution of
-   licensed content (**guideline 5.2, intellectual property**), and lyrics are on screen during
-   every performance, so they appear in any screenshot.
+Before exporting, the script refuses an archive that contains Sparkle, the appcast keys, the lyric
+providers' hosts, or bundled songs, or that lacks the App Sandbox entitlement. Any one of those
+would get the build rejected, and each comes from the direct target leaking into this one.
+
+Why the store build is reduced:
+
+1. **Lyrics.** `Engine/LyricsService.swift` fetches synced lyrics from LRCLIB and an aggregator
+   scraping Genius/Musixmatch/NetEase. LRCLIB's code is open source, but the lyrics belong to their
+   publishers, so serving them is unlicensed distribution (**guideline 5.2**). The store build only
+   shows lyrics the user supplies.
 2. **Apple Music terms.** Using catalog playback as karaoke backing while scoring the singer
-   stretches the Apple Music API's restrictions on derivative and manipulated use — compounded by
-   overlaying third-party lyrics onto Apple's licensed audio.
-3. **Reviewability.** A 2–5 player local singing game needs a reviewer to sing into a mic. Without
-   a demo video, explicit review notes, and a working **local-import** path that needs no Apple
-   Music subscription, the likely outcome is "unable to review."
-4. **A Mac App Store build is a fork, not a flag.** The App Sandbox would have to be re-added, and
-   **Sparkle removed entirely** — third-party updaters are not allowed; the store handles updates.
-5. **Face data** draws reviewer attention. The position is defensible (Vision runs on-device,
-   nothing is transmitted), but the privacy nutrition labels must say so and it is worth stating
-   up front in the review notes.
+   stretches the Apple Music API's restrictions on derivative and manipulated use.
+3. **Bundled songs** are unlicensed development material (see [Content & licensing](#content--licensing)).
+4. **Updates.** Third-party updaters are not allowed (guideline 2.4.5), so Sparkle is out.
+
+Still to do before submitting:
+
+- **Reviewability.** The store build ships one song, the demo below, so a reviewer can play a
+  battle straight away. Add review notes and a demo video too. Without them, a reviewer who can't
+  play a singing game is likely to answer "unable to review."
+- **Face data** draws reviewer attention. Vision runs on-device and nothing is transmitted (the
+  store build has no network entitlement at all); the privacy nutrition labels and review notes
+  should say so.
+- **Sound effects and BGM** (`Resources/*.mp3`) ship in both builds. They are royalty-free.
+
+A sandboxed app keeps its data in `~/Library/Containers/me.babonoo.kemon`, so someone moving from
+the DMG to the store build starts with an empty library.
 
 **Do not delete the App Store Connect record.** An unsubmitted record costs nothing, and deleting
 one **permanently burns its bundle ID** — `me.babonoo.kemon` could never back another record. A
@@ -164,12 +200,19 @@ would not upgrade into it. Direct distribution never touches App Store Connect: 
 signing and notarization are separate systems, and the only thing used here is an app-specific
 password tied to the Apple ID, not to any app record.
 
-The route to the store, if it is ever wanted, is to license lyrics (Musixmatch has a commercial
-API) or drop synced lyrics for Apple Music tracks and ship with imported-audio lyrics only.
+Licensing lyrics (Musixmatch and LyricFind have commercial APIs) would let the store build show
+lyrics for any song, and would remove the legal risk the direct build still carries.
 
 ## Content & licensing
 
-The songs bundled in the repo are for **development and internal testing only** and are not licensed
+**The demo song, "When the Saints Go Marching In"** (`Resources/WhenTheSaints.m4a` + `.lrc`), is the
+only song cleared for release, and the only one in the App Store build. The tune and lyrics are a
+traditional spiritual in the public domain, and the recording is ours:
+`scripts/make-demo-song.swift` synthesizes every instrument from scratch (no samples or sound banks)
+and writes the `.lrc` from the same note data, so the lyrics stay in sync. To regenerate it, follow
+the usage block at the top of that script.
+
+The other songs bundled in the repo are for **development and internal testing only** and are not licensed
 for distribution. Shipping a public build with recognizable songs requires the full music-licensing
 stack (mechanical + sync + master + performance + lyric-display rights). For a wider beta, swap to
 royalty-free/owned content. Apple Music lyrics are fetched at runtime from public providers (LRCLIB
@@ -180,9 +223,10 @@ lyrics API.
 
 Camera and microphone are processed **entirely on-device** and never uploaded or recorded. The only
 data leaving the device is a song's title/artist/duration, sent to fetch public synced lyrics. The
-app doesn't track users. Because it ships outside the Mac App Store it runs **unsandboxed under
-the hardened runtime**, holding only the two entitlements the runtime still gates — camera and
-microphone. See [`PrivacyInfo.xcprivacy`](Melodash/PrivacyInfo.xcprivacy).
+app doesn't track users. The direct build runs **unsandboxed under the hardened runtime**, holding
+only the two entitlements the runtime still gates — camera and microphone. The App Store build runs
+in the **App Sandbox** with camera, microphone and user-selected read-only files, and **no network
+access**: nothing leaves the Mac. See [`PrivacyInfo.xcprivacy`](Melodash/PrivacyInfo.xcprivacy).
 
 ## Status
 
