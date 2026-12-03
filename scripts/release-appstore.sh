@@ -12,6 +12,9 @@
 #   scripts/release-appstore.sh --upload  # archive + upload straight to App Store Connect
 #
 # Uploading needs the Apple ID signed in under Xcode → Settings → Accounts.
+# -allowProvisioningUpdates lets Xcode create what automatic signing needs
+# for the store (an App Store provisioning profile and the Mac Installer
+# Distribution certificate that signs the .pkg) the first time it runs.
 # Without --upload, send the .pkg with the Transporter app instead.
 #
 # Bump MARKETING_VERSION / CURRENT_PROJECT_VERSION first: App Store Connect
@@ -53,6 +56,7 @@ xcodebuild archive \
   -configuration Release \
   -destination 'generic/platform=macOS' \
   -archivePath "$ARCHIVE" \
+  -allowProvisioningUpdates \
   | grep -E 'error:|ARCHIVE (SUCCEEDED|FAILED)' || true
 
 ARCHIVED_APP="$ARCHIVE/Products/Applications/$APP_NAME.app"
@@ -108,7 +112,8 @@ xcodebuild -exportArchive \
   -archivePath "$ARCHIVE" \
   -exportPath "$EXPORT_DIR" \
   -exportOptionsPlist "$EXPORT_OPTIONS" \
-  | grep -E 'error:|EXPORT (SUCCEEDED|FAILED)|Upload (succeeded|failed)' || true
+  -allowProvisioningUpdates \
+  2>&1 | grep -E 'error:|EXPORT (SUCCEEDED|FAILED)|Upload (succeeded|failed)' || true
 
 if [ "$UPLOAD" -eq 1 ]; then
   log "Uploaded. The build appears in App Store Connect → TestFlight once processing finishes."
