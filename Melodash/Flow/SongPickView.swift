@@ -726,6 +726,21 @@ private struct SongRow: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onPick)
         .onHover { isHovered = $0 }
+        // The row picks on a tap gesture, which VoiceOver can't trigger, so
+        // expose it as one button whose default action picks the song, with
+        // the star and lyrics buttons as named actions.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, onPick)
+        .accessibilityActions {
+            Button(song.isFavorite ? "Remove from Favorites" : "Add to Favorites", action: onToggleFavorite)
+            if let onPickLyrics {
+                Button(song.lyrics.isEmpty ? "Add Lyrics" : "Replace Lyrics", action: onPickLyrics)
+            }
+            if let onRemoveLyrics {
+                Button("Remove Lyrics", action: onRemoveLyrics)
+            }
+        }
         .contextMenu {
             if let onPickLyrics {
                 Button(song.lyrics.isEmpty ? "Add Lyrics…" : "Replace Lyrics…", action: onPickLyrics)
